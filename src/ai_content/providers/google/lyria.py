@@ -109,13 +109,16 @@ class GoogleLyriaProvider:
             nonlocal chunk_count
             try:
                 async for message in session.receive():
+                    logger.debug(f"   Received message: {type(message)}")
                     if hasattr(message, "server_content") and message.server_content:
                         if hasattr(message.server_content, "audio_chunks"):
                             for chunk in message.server_content.audio_chunks:
                                 if hasattr(chunk, "data") and chunk.data:
                                     audio_chunks.append(chunk.data)
                                     chunk_count += 1
-                    await asyncio.sleep(0)  # Yield control
+                                    if chunk_count % 5 == 0:
+                                        logger.info(f"   📊 Received {chunk_count} chunks...")
+                    await asyncio.sleep(0.1)  # Yield control with small delay
                     if capture_done.is_set():
                         break
             except asyncio.CancelledError:

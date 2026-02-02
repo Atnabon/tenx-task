@@ -22,7 +22,7 @@ class GoogleSettings(BaseSettings):
     video_legacy_model: str = "veo-2.0-generate-001"
 
     # Image: https://ai.google.dev/gemini-api/docs/image-generation
-    image_model: str = "gemini-3-pro-image-preview"  # Nano Banana Pro - 4K, complex
+     image_model: str = "gemini-3-pro-image-preview"  # Nano Banana Pro - 4K, complex
     image_fast_model: str = "gemini-2.5-flash-image"  # Nano Banana - fast, 1024px
 
     # Music: https://ai.google.dev/gemini-api/docs/music-generation
@@ -32,7 +32,7 @@ class GoogleSettings(BaseSettings):
     video_aspect_ratio: str = "16:9"
     video_resolution: str = "1080p"
     video_duration_seconds: int = 8
-    video_person_generation: str = "allow_adult"
+    video_person_generation: str = "dont_allow"
 
     # Image defaults
     image_aspect_ratio: str = "16:9"

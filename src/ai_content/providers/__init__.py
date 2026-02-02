@@ -18,6 +18,7 @@ from ai_content.providers.google import (
 from ai_content.providers.aimlapi import (
     AIMLAPIClient,
     MiniMaxMusicProvider,
+    AIMLAPIVideoProvider,
 )
 from ai_content.providers.kling import (
     KlingDirectProvider,
@@ -31,6 +32,7 @@ __all__ = [
     # AIMLAPI
     "AIMLAPIClient",
     "MiniMaxMusicProvider",
+    "AIMLAPIVideoProvider",
     # Kling
     "KlingDirectProvider",
 ]

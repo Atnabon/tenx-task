@@ -223,12 +223,13 @@ async def _generate_music(
 @app.command()
 def video(
     prompt: str = typer.Option(..., "--prompt", "-p", help="Scene description"),
-    provider: str = typer.Option("veo", "--provider", help="Provider: veo, kling"),
+    provider: str = typer.Option("veo", "--provider", help="Provider: veo, kling, aimlapi"),
     style: Optional[str] = typer.Option(None, "--style", "-s", help="Preset style name"),
     aspect: str = typer.Option("16:9", "--aspect", "-a", help="Aspect ratio"),
     duration: int = typer.Option(5, "--duration", "-d", help="Duration in seconds"),
     image: Optional[Path] = typer.Option(None, "--image", "-i", help="First frame image"),
     output: Optional[Path] = typer.Option(None, "--output", "-o", help="Output file"),
+    person_generation: str = typer.Option("dont_allow", help="Scale for person generation"),
 ):
     """Generate video with AI."""
     asyncio.run(
@@ -240,6 +241,7 @@ def video(
             duration=duration,
             image=image,
             output=output,
+            person_generation=person_generation,
         )
     )
 
@@ -252,6 +254,7 @@ async def _generate_video(
     duration: int,
     image: Optional[Path],
     output: Optional[Path],
+    person_generation: str = "dont_allow",
 ):
     """Async video generation."""
     # Apply preset if specified
@@ -263,33 +266,28 @@ async def _generate_video(
             console.print(f"[green]Using preset: {style}[/green]")
         except KeyError as e:
             console.print(f"[red]{e}[/red]")
-            raise typer.Exit(1)
+            return
 
-    # Get provider
+    console.print(f"[blue]Generating with {provider}...[/blue]")
+
     try:
-        video_provider = ProviderRegistry.get_video(provider)
+        registry = ProviderRegistry.get_video(provider)
+        result = await registry.generate(
+            prompt=prompt,
+            aspect_ratio=aspect,
+            duration_seconds=duration,
+            first_frame_url=str(image) if image else None,
+            output_path=str(output) if output else None,
+            person_generation=person_generation,
+        )
+        _print_result(result)
     except KeyError:
         available = ProviderRegistry.list_video_providers()
         console.print(f"[red]Unknown provider: {provider}. Available: {available}[/red]")
         raise typer.Exit(1)
-
-    console.print(f"[blue]Generating with {provider}...[/blue]")
-
-    # Generate
-    first_frame = None
-    if image and image.exists():
-        # For now, we'd need to upload the image somewhere
-        console.print("[yellow]Note: Image-to-video requires image URL[/yellow]")
-
-    result = await video_provider.generate(
-        prompt=prompt,
-        aspect_ratio=aspect,
-        duration_seconds=duration,
-        first_frame_url=first_frame,
-        output_path=str(output) if output else None,
-    )
-
-    _print_result(result)
+    except Exception as e:
+        console.print(f"[red]Error: {e}[/red]")
+        raise typer.Exit(1)
 
 
 # === Utility Commands ===
